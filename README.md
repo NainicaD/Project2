@@ -67,3 +67,41 @@ python src/train.py --data-path data/claim_data.csv --output-dir models --cv-spl
 
 - The repository contains the dataset directly for easy sharing.
 - Option 2 remains available for users who want to refresh data from Kaggle.
+
+## Phase 2: Gradient Boosting and Random Forest with SHAP Attribution
+
+Phase 2 replaces Phase 1 models with ensemble methods and adds SHAP explainability for per-claim interpretability.
+
+### Run Phase 2 training
+
+```bash
+python src/phase2_train.py --data-path data/claim_data.csv --output-dir models --cv-splits 5
+```
+
+### Generate per-claim SHAP attribution
+
+```bash
+python src/shap_attribution.py --data-path data/claim_data.csv --output-dir models
+```
+
+### What this does
+
+- Trains Gradient Boosting and Random Forest models on structured features with SMOTE balancing
+- Evaluates both models using stratified k-fold cross-validation
+- Generates SHAP (SHapley Additive exPlanations) values for each claim
+- Creates CSV files with per-claim feature attribution showing which features influenced each prediction
+- Saves SHAP explainers for future use and visualization
+
+### Output
+
+- `gradient_boosting_shap_attribution.csv` — Per-claim SHAP values with predictions
+- `random_forest_shap_attribution.csv` — Per-claim SHAP values with predictions
+- `gradient_boosting_shap_explainer.pkl` — Serialized SHAP explainer object
+- `random_forest_shap_explainer.pkl` — Serialized SHAP explainer object
+
+Each CSV contains:
+- SHAP values for each preprocessed feature
+- `claim_id` — Claim identifier
+- `actual_denial` — Ground truth label (1=denied, 0=not denied)
+- `predicted_prob` — Model's predicted probability of denial
+
