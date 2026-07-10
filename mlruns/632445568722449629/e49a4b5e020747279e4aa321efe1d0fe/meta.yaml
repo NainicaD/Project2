@@ -1,0 +1,14 @@
+artifact_uri: file:///Users/nainicadasari/claim-denial-prediction/mlruns/632445568722449629/e49a4b5e020747279e4aa321efe1d0fe/artifacts
+end_time: 1783713076123
+entry_point_name: ''
+experiment_id: '632445568722449629'
+lifecycle_stage: active
+run_id: e49a4b5e020747279e4aa321efe1d0fe
+run_name: gradient_boosting
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1783713075608
+status: 3
+tags: []
+user_id: root
