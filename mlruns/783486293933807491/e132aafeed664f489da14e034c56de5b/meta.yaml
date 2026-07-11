@@ -1,0 +1,14 @@
+artifact_uri: file:///content/drive/MyDrive/claim-denial-prediction/mlruns/783486293933807491/e132aafeed664f489da14e034c56de5b/artifacts
+end_time: 1783792186800
+entry_point_name: ''
+experiment_id: '783486293933807491'
+lifecycle_stage: active
+run_id: e132aafeed664f489da14e034c56de5b
+run_name: hybrid_clinicalbert_mtsamples
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1783792186124
+status: 3
+tags: []
+user_id: root

@@ -1,0 +1,14 @@
+artifact_uri: file:///content/drive/MyDrive/claim-denial-prediction/mlruns/388644434546693890/f1f17b089bc9400e95a17215327b2a4c/artifacts
+end_time: 1783788841749
+entry_point_name: ''
+experiment_id: '388644434546693890'
+lifecycle_stage: active
+run_id: f1f17b089bc9400e95a17215327b2a4c
+run_name: rag_augmented_pipeline
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1783788841160
+status: 3
+tags: []
+user_id: root
