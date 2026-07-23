@@ -1,0 +1,14 @@
+artifact_uri: file:///Users/nainicadasari/claim-denial-prediction/mlruns/666461914624060363/38ac588f426d4f629e234381c04c1b3d/artifacts
+end_time: 1784778569389
+entry_point_name: ''
+experiment_id: '666461914624060363'
+lifecycle_stage: active
+run_id: 38ac588f426d4f629e234381c04c1b3d
+run_name: logistic_rfe
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1784778565470
+status: 3
+tags: []
+user_id: root

@@ -1,0 +1,14 @@
+artifact_uri: file:///Users/nainicadasari/claim-denial-prediction/mlruns/632445568722449629/358d6e26701b4dc0ac254d056bcb2bb8/artifacts
+end_time: 1784742511075
+entry_point_name: ''
+experiment_id: '632445568722449629'
+lifecycle_stage: active
+run_id: 358d6e26701b4dc0ac254d056bcb2bb8
+run_name: random_forest
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1784742510383
+status: 3
+tags: []
+user_id: root
