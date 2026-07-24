@@ -112,27 +112,94 @@ Every phase reads from `shared/schemas` and writes metrics through
 
 ## Quickstart
 
+Requires Python **3.10+** (`pyproject.toml`'s `requires-python`) — check with
+`python3 --version` before creating an environment; a plain `python -m venv`
+on an older system Python will fail at install.
+
+**1. Create and activate an environment** (conda shown; a plain `venv` works
+the same way):
+
 ```bash
-pip install -e .                       # deps are declared per phase, too
-python scripts/run_all_phases.py       # unified cross-phase ablation (the headline table above)
+conda create -n claim-denial python=3.11
+conda activate claim-denial
 ```
 
-Individual phases: `python phase1_baseline/src/train.py`,
-`phase2_gbm_shap/src/train.py`, `phase3_clinicalbert/src/pipeline.py`
-(add `--encoder clinicalbert` for the optional BERT path), and
-`python scripts/run_phase4.py` (`--fast` to skip the label-noise sweep).
+**2. Install the project and every phase's dependencies:**
 
-Demo site: `streamlit run mlops_platform/demo/app.py` — six tabs (one per
-phase plus the unified ablation, plus a retrieval-augmented claim scorer),
-each reading that phase's saved `metrics.json`/figures with a **Run now**
-button to regenerate them live. No API key or external service required
-anywhere; Phase 3's optional Claude zero-shot baseline
+```bash
+cd claim-denial-prediction-v2
+pip install -e .
+pip install -r phase1_baseline/requirements.txt \
+            -r phase3_clinicalbert/requirements.txt \
+            -r phase4_rag_agentic/requirements.txt \
+            -r mlops_platform/requirements.txt
+```
+
+macOS note: if `import xgboost` fails with a `libomp.dylib` error, install
+OpenMP into the same environment (`conda install -c conda-forge llvm-openmp`,
+or `brew install libomp` if you have Homebrew) — XGBoost needs it and it
+isn't declared as a pip dependency.
+
+**3. Run the unified cross-phase ablation** (the headline results table
+above):
+
+```bash
+python scripts/run_all_phases.py
+```
+
+Figures/metrics land in `artifacts/`. Individual phases run the same way:
+`python phase1_baseline/src/train.py`, `python phase2_gbm_shap/src/train.py`,
+`python phase3_clinicalbert/src/pipeline.py` (add `--encoder clinicalbert`
+for the optional BERT path — needs `pip install torch transformers` first),
+and `python scripts/run_phase4.py` (`--fast` skips the ~2-minute label-noise
+sweep). Each writes its own `metrics.json`/figures under that phase's
+`artifacts/` directory.
+
+### Running the Streamlit demo
+
+Same environment as above (`mlops_platform/requirements.txt` brings in
+`streamlit`), from the repo root:
+
+```bash
+streamlit run mlops_platform/demo/app.py
+```
+
+This prints a `Local URL` (usually `http://localhost:8501`) — open exactly
+that URL in a browser; **leave the terminal running** (closing it or losing
+the process kills the app, which shows up as a page that loads but stops
+responding to clicks). The app has six tabs — one per phase, one for the
+unified ablation, one to score an individual claim — each reading that
+phase's saved `metrics.json`/figures, with a **Run now** button per tab that
+re-executes the real script live if you want fresh numbers instead of
+whatever's already on disk. Nothing here needs an API key or external
+service; Phase 3's optional Claude zero-shot baseline
 (`phase3_clinicalbert/src/llm_baseline.py`) is the one piece never wired
-into any of the above — it only runs if invoked directly with
+into the app or any script above — it only runs if invoked directly with
 `ANTHROPIC_API_KEY` set.
 
-No local Python set up? `colab_pipeline.ipynb` runs the same four phases +
-ablation standalone on a stock Google Colab CPU runtime.
+## Running in Google Colab
+
+No local Python setup at all needed — `colab_pipeline.ipynb` (repo root)
+flattens all four phases plus the unified ablation into one notebook that
+installs its own dependencies in the first cell and runs standalone on a
+stock (CPU-only, no GPU) Colab runtime.
+
+**Get the notebook into Colab** (this repo is private, so a plain GitHub
+link won't work without one of these):
+- **Upload directly** — download `colab_pipeline.ipynb` from GitHub (or from
+  a local clone) to your computer, then in Colab: **File → Upload notebook**.
+- **Or connect GitHub once** — in Colab: **File → Open notebook → GitHub**
+  tab → authorize Colab to access your GitHub account (needed once, for
+  private repos) → pick `NainicaD/claim-denial-prediction` →
+  `colab_pipeline.ipynb`.
+
+**Run it:** **Runtime → Run all**, or run cells top to bottom manually. The
+first cell (`!pip install ...`) takes a minute; everything after runs in
+seconds to a couple of minutes per phase. Same exclusion as everywhere
+else — the Claude zero-shot baseline is never called; it's kept as an inert,
+syntax-highlighted **markdown** cell near the Phase 3 section (not a code
+cell) purely so you can read the full logic without any risk of it executing
+or needing an API key.
 
 ## Tracking
 
