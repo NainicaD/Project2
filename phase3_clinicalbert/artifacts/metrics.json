@@ -1,0 +1,80 @@
+{
+  "phase": "phase3",
+  "encoder": "tfidf",
+  "text_dim": 400,
+  "n_train": 30000,
+  "n_test": 10000,
+  "test_prevalence": 0.2289,
+  "label_noise": 0.0,
+  "structured_only": {
+    "phase": "phase3",
+    "model_name": "structured-only",
+    "auroc": 0.7341117201408528,
+    "f1": 0.4015151515151515,
+    "precision": 0.6027996500437446,
+    "recall": 0.3010048055919616,
+    "n_samples": 10000
+  },
+  "text_only": {
+    "phase": "phase3",
+    "model_name": "text-only-tfidf",
+    "auroc": 0.671920065172169,
+    "f1": 0.10579937304075235,
+    "precision": 0.5133079847908745,
+    "recall": 0.05897771952817824,
+    "n_samples": 10000
+  },
+  "structured_plus_text": {
+    "phase": "phase3",
+    "model_name": "structured+text-tfidf",
+    "auroc": 0.7705360857345571,
+    "f1": 0.41172985781990523,
+    "precision": 0.6393744250229991,
+    "recall": 0.3036260375709917,
+    "n_samples": 10000
+  },
+  "structured_plus_blank_note": {
+    "phase": "phase3",
+    "model_name": "structured+blank-note",
+    "auroc": 0.7342727356011132,
+    "f1": 0.4060500290866783,
+    "precision": 0.6074847693646649,
+    "recall": 0.30493665356050675,
+    "n_samples": 10000
+  },
+  "oracle_ceiling_auroc": 0.8827210298372071,
+  "text_lift_auroc": 0.03642436559370432,
+  "text_lift_bootstrap": {
+    "auroc_base": 0.7341117201408528,
+    "auroc_better": 0.7705360857345571,
+    "auroc_base_ci": [
+      0.7213846943838846,
+      0.7458317891438828
+    ],
+    "auroc_better_ci": [
+      0.7594775378634641,
+      0.7813003925203162
+    ],
+    "lift_point": 0.03642436559370432,
+    "lift_mean": 0.036319114938911976,
+    "lift_ci": [
+      0.026806863064228605,
+      0.04615260776161669
+    ],
+    "p_value_one_sided": 0.0,
+    "n_boot": 2000
+  },
+  "empty_note_lift_auroc": 0.00016101546026037195,
+  "brier_structured": 0.15035103261470795,
+  "brier_fused": 0.1438460648059845,
+  "cost_operating_point": {
+    "threshold": 0.08,
+    "expected_cost": 265400.0,
+    "fn": 139,
+    "fp": 5245,
+    "tp": 2150,
+    "cost_per_claim": 26.54,
+    "do_nothing_cost": 915600.0,
+    "savings_vs_do_nothing": 650200.0
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "encoder": "tfidf",
+  "text_dim": 400,
+  "n_train": 30000,
+  "n_test": 10000,
+  "k": 10,
+  "test_prevalence": 0.2289,
+  "models": {
+    "structured": {
+      "phase": "ablation",
+      "model_name": "structured",
+      "auroc": 0.7341117201408528,
+      "f1": 0.4015151515151515,
+      "precision": 0.6027996500437446,
+      "recall": 0.3010048055919616,
+      "n_samples": 10000
+    },
+    "structured+text": {
+      "phase": "ablation",
+      "model_name": "structured+text",
+      "auroc": 0.7705360857345571,
+      "f1": 0.41172985781990523,
+      "precision": 0.6393744250229991,
+      "recall": 0.3036260375709917,
+      "n_samples": 10000
+    },
+    "structured+retrieval": {
+      "phase": "ablation",
+      "model_name": "structured+retrieval",
+      "auroc": 0.753108853306474,
+      "f1": 0.4107244723331432,
+      "precision": 0.5916187345932621,
+      "recall": 0.3145478374836173,
+      "n_samples": 10000
+    },
+    "structured+text+retrieval": {
+      "phase": "ablation",
+      "model_name": "structured+text+retrieval",
+      "auroc": 0.794805568732724,
+      "f1": 0.47324096712849767,
+      "precision": 0.6257183908045977,
+      "recall": 0.38051550895587594,
+      "n_samples": 10000
+    }
+  },
+  "oracle_ceiling_auroc": 0.8827210298372071,
+  "lifts": {
+    "structured+text": {
+      "auroc_base": 0.7341117201408528,
+      "auroc_better": 0.7705360857345571,
+      "auroc_base_ci": [
+        0.7213846943838846,
+        0.7458317891438828
+      ],
+      "auroc_better_ci": [
+        0.7594775378634641,
+        0.7813003925203162
+      ],
+      "lift_point": 0.03642436559370432,
+      "lift_mean": 0.036319114938911976,
+      "lift_ci": [
+        0.026806863064228605,
+        0.04615260776161669
+      ],
+      "p_value_one_sided": 0.0,
+      "n_boot": 2000
+    },
+    "structured+retrieval": {
+      "auroc_base": 0.7341117201408528,
+      "auroc_better": 0.753108853306474,
+      "auroc_base_ci": [
+        0.7213846943838846,
+        0.7458317891438828
+      ],
+      "auroc_better_ci": [
+        0.7413089572908309,
+        0.7651622075886205
+      ],
+      "lift_point": 0.01899713316562124,
+      "lift_mean": 0.01899160248474627,
+      "lift_ci": [
+        0.010814310615331503,
+        0.026989046866870023
+      ],
+      "p_value_one_sided": 0.0,
+      "n_boot": 2000
+    },
+    "structured+text+retrieval": {
+      "auroc_base": 0.7341117201408528,
+      "auroc_better": 0.794805568732724,
+      "auroc_base_ci": [
+        0.7213846943838846,
+        0.7458317891438828
+      ],
+      "auroc_better_ci": [
+        0.7839202034802859,
+        0.8047138096544729
+      ],
+      "lift_point": 0.06069384859187121,
+      "lift_mean": 0.0606478981820139,
+      "lift_ci": [
+        0.05112057261794828,
+        0.0710356321269386
+      ],
+      "p_value_one_sided": 0.0,
+      "n_boot": 2000
+    }
+  },
+  "cost_operating_point_full": {
+    "threshold": 0.07,
+    "expected_cost": 257440.0,
+    "fn": 146,
+    "fp": 4976,
+    "tp": 2143,
+    "cost_per_claim": 25.744,
+    "do_nothing_cost": 915600.0,
+    "savings_vs_do_nothing": 658160.0
+  }
+}

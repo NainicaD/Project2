@@ -1,0 +1,153 @@
+{
+  "phase": "phase2",
+  "n_train": 30000,
+  "n_test": 10000,
+  "train_prevalence": 0.17503333333333335,
+  "test_prevalence": 0.2289,
+  "gradient_boosting": {
+    "phase": "phase2",
+    "model_name": "gradient-boosting",
+    "auroc": 0.7342750301564055,
+    "f1": 0.34850863422291994,
+    "precision": 0.6194196428571429,
+    "recall": 0.24246395806028834,
+    "n_samples": 10000
+  },
+  "random_forest": {
+    "phase": "phase2",
+    "model_name": "random-forest",
+    "auroc": 0.730731811867542,
+    "f1": 0.24238128986534374,
+    "precision": 0.6416510318949343,
+    "recall": 0.14941022280471822,
+    "n_samples": 10000
+  },
+  "shap_top_features": [
+    [
+      "filing_days",
+      0.29234546574900827
+    ],
+    [
+      "log_billed",
+      0.20404585262535185
+    ],
+    [
+      "amount_ratio",
+      0.11943537839602718
+    ],
+    [
+      "cpt=99214",
+      0.11253197572525139
+    ],
+    [
+      "cpt=99213",
+      0.08880969292093989
+    ],
+    [
+      "payer=medicaid",
+      0.08861177400977749
+    ],
+    [
+      "cpt=90837",
+      0.07325122308830509
+    ],
+    [
+      "cpt=20610",
+      0.05949450141481011
+    ],
+    [
+      "dx=musculoskeletal",
+      0.05736589388944536
+    ],
+    [
+      "payer=self_pay",
+      0.03963298493596314
+    ],
+    [
+      "cpt=97110",
+      0.03934435838285834
+    ],
+    [
+      "payer=medicare",
+      0.03913555825848722
+    ]
+  ],
+  "cost_operating_point": {
+    "threshold": 0.02,
+    "expected_cost": 308440.0,
+    "fn": 0,
+    "fp": 7711,
+    "tp": 2289,
+    "cost_per_claim": 30.844,
+    "do_nothing_cost": 915600.0,
+    "savings_vs_do_nothing": 607160.0
+  },
+  "brier": {
+    "gradient_boosting": 0.1503432419154775,
+    "random_forest": 0.15131752665219023
+  },
+  "error_analysis_vs_phase1": {
+    "baseline_threshold": 0.28,
+    "new_threshold": 0.02,
+    "n_fixed": 1,
+    "n_broken": 12,
+    "net_improvement": -11,
+    "fixed_by_reason": [
+      [
+        "CO-50/N115 Medical necessity not established by documentation",
+        1
+      ]
+    ],
+    "broken_by_reason": []
+  },
+  "population_shift": [
+    {
+      "feature": "billed_amount",
+      "type": "numeric",
+      "psi": 0.0012859548454047483,
+      "ks_stat": 0.008633333333333382,
+      "ks_pvalue": 0.6278684819436138,
+      "drift": "negligible"
+    },
+    {
+      "feature": "filing_days",
+      "type": "numeric",
+      "psi": 0.19457076895254954,
+      "ks_stat": 0.16246666666666665,
+      "ks_pvalue": 1.927250187065486e-173,
+      "drift": "moderate"
+    },
+    {
+      "feature": "insurance_type",
+      "type": "categorical",
+      "psi": 0.004384889882592112,
+      "ks_stat": NaN,
+      "ks_pvalue": NaN,
+      "drift": "negligible"
+    },
+    {
+      "feature": "cpt_code",
+      "type": "categorical",
+      "psi": 0.0009601465812078966,
+      "ks_stat": NaN,
+      "ks_pvalue": NaN,
+      "drift": "negligible"
+    },
+    {
+      "feature": "dx_category",
+      "type": "categorical",
+      "psi": 0.00044337811185542864,
+      "ks_stat": NaN,
+      "ks_pvalue": NaN,
+      "drift": "negligible"
+    },
+    {
+      "feature": "denial_prevalence",
+      "type": "label",
+      "psi": NaN,
+      "ks_stat": NaN,
+      "ks_pvalue": NaN,
+      "drift": "0.175 -> 0.229"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "phase": "phase1",
+  "n_train": 30000,
+  "n_test": 10000,
+  "train_prevalence": 0.17503333333333335,
+  "test_prevalence": 0.2289,
+  "logreg": {
+    "phase": "phase1",
+    "model_name": "logreg-rfe-smote",
+    "auroc": 0.7163832211012516,
+    "f1": 0.4647927314026121,
+    "precision": 0.34426919032597264,
+    "recall": 0.7151594582787243,
+    "n_samples": 10000
+  },
+  "decision_tree": {
+    "phase": "phase1",
+    "model_name": "decision-tree-smote",
+    "auroc": 0.667885670411551,
+    "f1": 0.43524858588865734,
+    "precision": 0.3300970873786408,
+    "recall": 0.6387068588903452,
+    "n_samples": 10000
+  },
+  "logreg_cv5_auroc_mean": 0.6559111061386856,
+  "logreg_cv5_auroc_std": 0.007300463580244925,
+  "cost_operating_point": {
+    "threshold": 0.28,
+    "expected_cost": 308360.0,
+    "fn": 1,
+    "fp": 7699,
+    "tp": 2288,
+    "cost_per_claim": 30.836,
+    "do_nothing_cost": 915600.0,
+    "savings_vs_do_nothing": 607240.0
+  },
+  "brier": {
+    "logreg": 0.24461649985261733,
+    "decision_tree": 0.2394152837374455
+  },
+  "population_shift": [
+    {
+      "feature": "billed_amount",
+      "type": "numeric",
+      "psi": 0.0012859548454047483,
+      "ks_stat": 0.008633333333333382,
+      "ks_pvalue": 0.6278684819436138,
+      "drift": "negligible"
+    },
+    {
+      "feature": "filing_days",
+      "type": "numeric",
+      "psi": 0.19457076895254954,
+      "ks_stat": 0.16246666666666665,
+      "ks_pvalue": 1.927250187065486e-173,
+      "drift": "moderate"
+    },
+    {
+      "feature": "insurance_type",
+      "type": "categorical",
+      "psi": 0.004384889882592112,
+      "ks_stat": NaN,
+      "ks_pvalue": NaN,
+      "drift": "negligible"
+    },
+    {
+      "feature": "cpt_code",
+      "type": "categorical",
+      "psi": 0.0009601465812078966,
+      "ks_stat": NaN,
+      "ks_pvalue": NaN,
+      "drift": "negligible"
+    },
+    {
+      "feature": "dx_category",
+      "type": "categorical",
+      "psi": 0.00044337811185542864,
+      "ks_stat": NaN,
+      "ks_pvalue": NaN,
+      "drift": "negligible"
+    },
+    {
+      "feature": "denial_prevalence",
+      "type": "label",
+      "psi": NaN,
+      "ks_stat": NaN,
+      "ks_pvalue": NaN,
+      "drift": "0.175 -> 0.229"
+    }
+  ]
+}

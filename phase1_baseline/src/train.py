@@ -27,13 +27,15 @@ from imblearn.over_sampling import SMOTE  # noqa: E402
 from imblearn.pipeline import Pipeline as ImbPipeline  # noqa: E402
 from sklearn.feature_selection import RFE  # noqa: E402
 from sklearn.linear_model import LogisticRegression  # noqa: E402
-from sklearn.metrics import roc_auc_score  # noqa: E402
+from sklearn.metrics import brier_score_loss, roc_auc_score  # noqa: E402
 from sklearn.model_selection import StratifiedKFold  # noqa: E402
 from sklearn.tree import DecisionTreeClassifier  # noqa: E402
 
 from phase4_rag_agentic.src.data_gen import generate_dataset  # noqa: E402
 from phase4_rag_agentic.src.features import StructuredEncoder  # noqa: E402
-from phase4_rag_agentic.src.pipeline import _temporal_split  # noqa: E402
+from phase4_rag_agentic.src.harmonization import population_shift_report  # noqa: E402
+from phase4_rag_agentic.src.pipeline import (_temporal_split,  # noqa: E402
+                                             cost_optimal_threshold)
 from shared.utils.eval import evaluate  # noqa: E402
 
 ARTIFACT_DIR = Path(__file__).resolve().parents[1] / "artifacts"
@@ -65,11 +67,12 @@ def run_phase1(n: int = 40_000, seed: int = 42) -> dict:
     Xtr, Xte = enc.transform(train), enc.transform(test)
     ytr, yte = train["denied"].to_numpy(), test["denied"].to_numpy()
 
-    results = {}
+    results, probs = {}, {}
     for name, pipe in [("logreg-rfe-smote", _lr_pipeline()),
                        ("decision-tree-smote", _dt_pipeline())]:
         pipe.fit(Xtr, ytr)
         p = pipe.predict_proba(Xte)[:, 1]
+        probs[name] = p
         results[name] = evaluate(yte, p, PHASE, name).as_dict()
 
     # Stratified 5-fold CV on TRAIN (proposal methodology / robustness).
@@ -79,27 +82,66 @@ def run_phase1(n: int = 40_000, seed: int = 42) -> dict:
           for tr, va in skf.split(Xtr, ytr)]
     cv = np.asarray(cv)
 
+    # Cost-sensitive operating point for the flagship model (logreg), not just
+    # AUROC/F1@0.5 — same accounting as Phases 3/4 (COST_FN=$400, COST_FP=$40).
+    cost_operating_point = cost_optimal_threshold(yte, probs["logreg-rfe-smote"])
+
+    # Calibration: are the predicted probabilities trustworthy, not just
+    # correctly ranked? Lower Brier = better calibrated.
+    brier = {
+        "logreg": float(brier_score_loss(yte, probs["logreg-rfe-smote"])),
+        "decision_tree": float(brier_score_loss(yte, probs["decision-tree-smote"])),
+    }
+
+    # Population-shift check: the temporal split concentrates late-filed
+    # (near-automatically denied) claims into the test window, which is why
+    # held-out test AUROC and the CV-on-train AUROC below don't have to agree
+    # — they're scoring different populations, not measuring overfitting.
+    shift_report = population_shift_report(train, test)
+
     return {
         "phase": PHASE,
         "n_train": int(len(train)), "n_test": int(len(test)),
+        "train_prevalence": float(ytr.mean()),
         "test_prevalence": float(yte.mean()),
         "logreg": results["logreg-rfe-smote"],
         "decision_tree": results["decision-tree-smote"],
         "logreg_cv5_auroc_mean": float(cv.mean()),
         "logreg_cv5_auroc_std": float(cv.std()),
+        "cost_operating_point": cost_operating_point,
+        "brier": brier,
+        "population_shift": shift_report.to_dict(orient="records"),
     }
 
 
 def main(n: int = 40_000, seed: int = 42, save: bool = True) -> dict:
     m = run_phase1(n=n, seed=seed)
     print("\n================ PHASE 1 SUMMARY ================")
-    print(f"n_train={m['n_train']} n_test={m['n_test']} prevalence={m['test_prevalence']:.3f}")
-    print(f"{'model':22s} {'AUROC':>7s} {'F1':>7s} {'P':>7s} {'R':>7s}")
-    for key in ["logreg", "decision_tree"]:
+    print(f"n_train={m['n_train']} n_test={m['n_test']}  "
+          f"train prevalence={m['train_prevalence']:.3f}  test prevalence={m['test_prevalence']:.3f}")
+    print(f"{'model':22s} {'AUROC':>7s} {'F1':>7s} {'P':>7s} {'R':>7s} {'Brier':>7s}")
+    for key, brier_key in [("logreg", "logreg"), ("decision_tree", "decision_tree")]:
         r = m[key]
-        print(f"{key:22s} {r['auroc']:7.4f} {r['f1']:7.4f} {r['precision']:7.4f} {r['recall']:7.4f}")
+        print(f"{key:22s} {r['auroc']:7.4f} {r['f1']:7.4f} {r['precision']:7.4f} "
+              f"{r['recall']:7.4f} {m['brier'][brier_key]:7.4f}")
     print(f"LR stratified 5-fold CV AUROC: {m['logreg_cv5_auroc_mean']:.4f} "
           f"+/- {m['logreg_cv5_auroc_std']:.4f}")
+
+    cop = m["cost_operating_point"]
+    print(f"logreg cost-optimal: t={cop['threshold']:.2f}  ${cop['cost_per_claim']:.2f}/claim  "
+          f"saves ${cop['savings_vs_do_nothing']:,.0f} vs do-nothing "
+          f"(F1/P/R above are at the fixed 0.5 threshold, not this one)")
+
+    shift_flags = [r for r in m["population_shift"] if r.get("drift") in ("moderate", "major")]
+    gap = m["test_prevalence"] - m["train_prevalence"]
+    print(f"\ntrain->test prevalence shift: {gap:+.3f} — the temporal split concentrates "
+          f"late-filed (near-automatically denied) claims into the test window, which is "
+          f"why held-out test AUROC and the CV-on-train AUROC above needn't agree.")
+    if shift_flags:
+        print("population-shift flags (train vs test):")
+        for r in shift_flags:
+            print(f"  {r['feature']:20s} psi={r['psi']:.3f}  ({r['drift']})")
+
     if save:
         ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
         with open(ARTIFACT_DIR / "metrics.json", "w") as f:

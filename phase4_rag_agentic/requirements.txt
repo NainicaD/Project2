@@ -9,7 +9,10 @@ scipy
 xgboost
 shap
 matplotlib
-pyarrow
+# pyarrow>=20 segfaults inside Streamlit's pandas->Arrow conversion
+# (st.dataframe/st.table) when paired with numpy 2.4.x on macOS — reproduced
+# via streamlit.testing.v1.AppTest across repeated reruns; pinning <20 avoids it.
+pyarrow<20
 pydantic>=2
 
 # Optional: production ANN backend (numpy exact-cosine fallback if absent).
