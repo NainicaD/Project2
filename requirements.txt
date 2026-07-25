@@ -1,24 +1,28 @@
 # Deployment manifest for the Streamlit demo (mlops_platform/demo/app.py) on
 # Streamlit Community Cloud, which installs from a root-level requirements.txt
 # by default. Combines mlops_platform/requirements.txt + phase4_rag_agentic/
-# requirements.txt (the only two the demo app actually imports) with versions
-# pinned to the exact combination verified crash-free all session — see
-# runtime.txt for the matching Python version pin.
+# requirements.txt (the only two the demo app actually imports).
 #
-# numpy/pyarrow are pinned because a newer combination (numpy 2.4.x + pyarrow
-# >=25 on Python 3.11) reproduced a real segfault inside Streamlit's internal
-# pandas->Arrow conversion (st.dataframe/st.image), caught via
-# streamlit.testing.v1.AppTest + faulthandler. numpy 2.0.2 + pyarrow 21.0.0 on
-# Python 3.9 ran cleanly through dozens of test cycles with no crash.
-streamlit==1.37.0
-pydantic==2.7.4
-pydantic-settings==2.3.4
-numpy==2.0.2
+# Deliberately unpinned. Streamlit Cloud's actual build environment runs
+# Python 3.14 regardless of any runtime.txt/.python-version pin (both were
+# tried and silently ignored — the platform appears to no longer offer
+# Python 3.9 at all). Old pins (numpy==2.0.2, pyarrow==21.0.0, streamlit==
+# 1.37.0, pydantic==2.7.4) all predate cp314 wheel availability for at least
+# one of their own transitive dependencies (pyarrow itself, or pydantic-core/
+# pillow pulled in transitively), so pip/uv fell back to source builds that
+# failed outright (pyarrow needs cmake, pillow needs jpeg headers — neither
+# present on the build image). Verified locally on Python 3.14.6 (matching
+# the real deploy target) that fully unpinned/latest versions install via
+# prebuilt wheels with no source build at all.
+streamlit
+pydantic
+pydantic-settings
+numpy
 pandas
 scikit-learn
 scipy
 xgboost
 shap
 matplotlib
-pyarrow==21.0.0
+pyarrow
 sentence-transformers
